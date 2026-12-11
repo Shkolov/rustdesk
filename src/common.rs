@@ -2520,10 +2520,11 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 /// Internal app name has no spaces: it is used unquoted in `sc` / `taskkill` commands.
 fn apply_benz_branding() {
     *config::APP_NAME.write().unwrap() = "BenzRemoteSupport".to_owned();
-    config::BUILTIN_SETTINGS
-        .write()
-        .unwrap()
-        .insert("hide-help-cards".to_owned(), "Y".to_owned());
+    {
+        let mut builtin = config::BUILTIN_SETTINGS.write().unwrap();
+        builtin.insert("hide-help-cards".to_owned(), "Y".to_owned());
+        builtin.insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+    }
     // Client build (for customers): only accepts incoming connections.
     if option_env!("BENZ_INCOMING_ONLY") == Some("1") {
         config::HARD_SETTINGS
