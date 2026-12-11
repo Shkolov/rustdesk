@@ -2,6 +2,12 @@ name: Custom Windows build
 
 on:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: "tech = full app for you, client = simple incoming-only app for customers"
+        type: choice
+        options: [tech, client]
+        default: tech
 
 jobs:
   build:
@@ -9,4 +15,5 @@ jobs:
     secrets: inherit
     with:
       upload-artifact: true
-      upload-tag: "custom"
+      upload-tag: ${{ inputs.variant == 'client' && 'benz-client' || 'benz-tech' }}
+      incoming-only: ${{ inputs.variant == 'client' }}

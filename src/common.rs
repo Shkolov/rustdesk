@@ -2466,7 +2466,8 @@ pub fn create_symmetric_key_msg(their_pk_b: [u8; 32]) -> (Bytes, Bytes, secretbo
 
 #[inline]
 pub fn using_public_server() -> bool {
-    crate::get_custom_rendezvous_server(get_option("custom-rendezvous-server")).is_empty()
+    // The server is compiled in (Benz build), never the public RustDesk one.
+    false
 }
 
 pub struct ThrottledInterval {
@@ -2515,7 +2516,25 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Benz remote support branding, baked in at compile time.
+/// Internal app name has no spaces: it is used unquoted in `sc` / `taskkill` commands.
+fn apply_benz_branding() {
+    *config::APP_NAME.write().unwrap() = "BenzRemoteSupport".to_owned();
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert("hide-help-cards".to_owned(), "Y".to_owned());
+    // Client build (for customers): only accepts incoming connections.
+    if option_env!("BENZ_INCOMING_ONLY") == Some("1") {
+        config::HARD_SETTINGS
+            .write()
+            .unwrap()
+            .insert("conn-type".to_owned(), "incoming".to_owned());
+    }
+}
+
 pub fn load_custom_client() {
+    apply_benz_branding();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
