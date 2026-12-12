@@ -540,7 +540,16 @@ jobs:
           sed -i '/dpiAware/d' res/manifest.xml
           pushd ./libs/portable
           pip3 install -r requirements.txt
-          python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          if [ "$BENZ_INCOMING_ONLY" = "1" ]; then
+            # Client build: own exe name, so it unpacks to its own folder and never
+            # collides with the technician build on the same PC.
+            rm -rf ../../benzpack
+            cp -r ../../rustdesk ../../benzpack
+            mv ../../benzpack/rustdesk.exe ../../benzpack/BenzSupport.exe
+            python3 ./generate.py -f ../../benzpack/ -o . -e ../../benzpack/BenzSupport.exe
+          else
+            python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
+          fi
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe

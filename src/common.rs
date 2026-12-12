@@ -2519,7 +2519,15 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 /// Benz remote support branding, baked in at compile time.
 /// Internal app name has no spaces: it is used unquoted in `sc` / `taskkill` commands.
 fn apply_benz_branding() {
-    *config::APP_NAME.write().unwrap() = "BenzRemoteSupport".to_owned();
+    // Client build gets its own name (= its exe name): separate config, service and
+    // single-instance window, so it never merges with the technician build.
+    let incoming_only = option_env!("BENZ_INCOMING_ONLY") == Some("1");
+    *config::APP_NAME.write().unwrap() = if incoming_only {
+        "BenzSupport"
+    } else {
+        "BenzRemoteSupport"
+    }
+    .to_owned();
     {
         let mut builtin = config::BUILTIN_SETTINGS.write().unwrap();
         builtin.insert("hide-help-cards".to_owned(), "Y".to_owned());
