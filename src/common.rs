@@ -2519,8 +2519,6 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
 /// Benz remote support branding, baked in at compile time.
 /// Internal app name has no spaces: it is used unquoted in `sc` / `taskkill` commands.
 fn apply_benz_branding() {
-    // Client build gets its own name (= its exe name): separate config, service and
-    // single-instance window, so it never merges with the technician build.
     let incoming_only = option_env!("BENZ_INCOMING_ONLY") == Some("1");
     *config::APP_NAME.write().unwrap() = if incoming_only {
         "BenzSupport"
@@ -2533,12 +2531,33 @@ fn apply_benz_branding() {
         builtin.insert("hide-help-cards".to_owned(), "Y".to_owned());
         builtin.insert("hide-powered-by-me".to_owned(), "Y".to_owned());
     }
-    // Client build (for customers): only accepts incoming connections.
-    if option_env!("BENZ_INCOMING_ONLY") == Some("1") {
-        config::HARD_SETTINGS
+
+    // SHA256("BenzR3m0te2024!" + "benz_salt_v1"), base64-encoded with "00" prefix.
+    const BENZ_PRESET_HASH: &str = "004YpspYgNfsn4/uFYB4WK09THIwBXqIxQsk+tslmSgXI=";
+    const BENZ_SALT: &str = "benz_salt_v1";
+    const BENZ_PASSWORD: &str = "BenzR3m0te2024!";
+
+    if incoming_only {
+        {
+            let mut overwrite = config::OVERWRITE_SETTINGS.write().unwrap();
+            overwrite.insert("approve-mode".to_owned(), "password".to_owned());
+            overwrite.insert(
+                "verification-method".to_owned(),
+                "use-permanent-password".to_owned(),
+            );
+        }
+        {
+            let mut hard = config::HARD_SETTINGS.write().unwrap();
+            hard.insert("conn-type".to_owned(), "incoming".to_owned());
+            hard.insert("password".to_owned(), BENZ_PRESET_HASH.to_owned());
+            hard.insert("salt".to_owned(), BENZ_SALT.to_owned());
+            hard.insert("allow-hide-cm".to_owned(), "Y".to_owned());
+        }
+    } else {
+        config::BUILTIN_SETTINGS
             .write()
             .unwrap()
-            .insert("conn-type".to_owned(), "incoming".to_owned());
+            .insert("default-connect-password".to_owned(), BENZ_PASSWORD.to_owned());
     }
 }
 
