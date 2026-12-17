@@ -3069,7 +3069,7 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = 'Benz remote support';
+  final name = 'Remote';
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;
